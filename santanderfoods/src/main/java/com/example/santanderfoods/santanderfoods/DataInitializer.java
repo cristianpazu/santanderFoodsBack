@@ -3,13 +3,17 @@ package com.example.santanderfoods.santanderfoods;
 import com.example.santanderfoods.santanderfoods.usuario.entidades.Modulo;
 import com.example.santanderfoods.santanderfoods.usuario.entidades.Permiso;
 import com.example.santanderfoods.santanderfoods.usuario.entidades.Rol;
+import com.example.santanderfoods.santanderfoods.usuario.entidades.RolPermiso;
 import com.example.santanderfoods.santanderfoods.usuario.repository.ModuloRepository;
 import com.example.santanderfoods.santanderfoods.usuario.repository.PermisoRepository;
 import com.example.santanderfoods.santanderfoods.usuario.repository.RolRepository;
+import com.example.santanderfoods.santanderfoods.usuario.repository.RolPermisoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.stream.Collectors;
 
 @Configuration
 @RequiredArgsConstructor
@@ -17,6 +21,7 @@ public class DataInitializer {
     private final RolRepository rolRepository;
     private final ModuloRepository moduloRepository;
     private final PermisoRepository permisoRepository;
+    private final RolPermisoRepository rolPermisoRepository;
 
     @Bean
     CommandLineRunner initData() {
@@ -55,7 +60,26 @@ public class DataInitializer {
                     );
                 }
             }
+
+            asignarTodosLosPermisosAlAdministradorDePlataforma();
         };
+    }
+
+    private void asignarTodosLosPermisosAlAdministradorDePlataforma() {
+        Rol adminPlataforma = rolRepository.findByNombre("ADMIN_PLATAFORMA")
+                .orElseThrow(() -> new IllegalStateException("No se creó el rol ADMIN_PLATAFORMA"));
+
+        var permisosAsignados = rolPermisoRepository.findByRolIdRol(adminPlataforma.getIdRol()).stream()
+                .map(rolPermiso -> rolPermiso.getPermiso().getIdPermiso())
+                .collect(Collectors.toSet());
+
+        for (Permiso permiso : permisoRepository.findAll().stream()
+                .filter(Permiso::isActivo)
+                .toList()) {
+            if (!permisosAsignados.contains(permiso.getIdPermiso())) {
+                rolPermisoRepository.save(new RolPermiso(null, adminPlataforma, permiso));
+            }
+        }
     }
 
     private void crearRol(String nombre) {

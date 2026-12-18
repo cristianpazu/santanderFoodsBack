@@ -1,6 +1,7 @@
 package com.example.santanderfoods.santanderfoods.Security;
 
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,5 +33,22 @@ public class JwtService {
                 .expiration(expiration)
                 .signWith(signingKey)
                 .compact();
+    }
+
+    public String extractSubject(String token) {
+        return Jwts.parser()
+                .verifyWith(signingKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getSubject();
+    }
+
+    public boolean isTokenValid(String token, String expectedSubject) {
+        try {
+            return expectedSubject.equals(extractSubject(token));
+        } catch (JwtException | IllegalArgumentException exception) {
+            return false;
+        }
     }
 }

@@ -14,6 +14,10 @@ public interface RestaurateService {
 
     RestaurantesResponseDTO actualizarRestaurantes(Integer id, RestaurantesRequestDTO restaurantesRequestDTO);
 
+    RestaurantesResponseDTO inactivarRestaurante(Integer id);
+
+    RestaurantesResponseDTO activarRestaurante(Integer id);
+
     List<RestaurantesResponseDTO> listarRestaurantes();
 
     RestauranteCompletoResponseDTO traerRestauratesId(Integer id);

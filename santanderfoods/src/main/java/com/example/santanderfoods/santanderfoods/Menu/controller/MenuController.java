@@ -8,6 +8,7 @@ import com.example.santanderfoods.santanderfoods.Restaurantes.entidades.dto.Rest
 import com.example.santanderfoods.santanderfoods.Menu.service.MenuService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,6 +21,7 @@ public class MenuController {
     MenuService menuService;
 
     @PostMapping("/registrar/menu")
+    @PreAuthorize("hasAuthority('MENUS_CREAR')")
     public ResponseEntity<MenuResponseDTO> registrarRestaurantes(@RequestBody MenuRequestDTO menuRequestDTO){
 
         return ResponseEntity.ok(menuService.registrarMenu(menuRequestDTO));
@@ -27,6 +29,7 @@ public class MenuController {
     }
 
     @PutMapping("/actualizar/menu")
+    @PreAuthorize("hasAuthority('MENUS_EDITAR')")
     public ResponseEntity<MenuResponseDTO> actualizarRestaurantes(@PathVariable Integer idRestaurante, @RequestBody MenuRequestDTO menuRequestDTO){
 
         return ResponseEntity.ok(menuService.actualizarMenu(idRestaurante, menuRequestDTO));
@@ -34,6 +37,7 @@ public class MenuController {
     }
 
     @GetMapping("/listar/menu")
+    @PreAuthorize("hasAuthority('MENUS_CONSULTAR')")
     public ResponseEntity<List<MenuResponseDTO>> listarRestaurantes(){
 
         return ResponseEntity.ok(menuService.taerMenu());

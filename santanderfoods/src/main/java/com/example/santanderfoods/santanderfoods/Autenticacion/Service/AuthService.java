@@ -8,6 +8,7 @@ import com.example.santanderfoods.santanderfoods.usuario.repository.UsuarioRepos
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -30,10 +31,10 @@ public class AuthService {
         }
 
 
-        if (usuario.getRestaurante() != null && !usuario.getRestaurante().isActivo()
-        ) {
+        if (usuario.getRestaurante() != null && !usuario.getRestaurante().isActivo()) {
             throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN, "El restaurante esta desactivado");
+                    HttpStatus.FORBIDDEN,
+                    "No puedes iniciar sesión: el restaurante está inactivo");
         }
 
         String token = jwtService.generateToken(usuario.getUser());
@@ -48,5 +49,9 @@ public class AuthService {
                 usuario.getRol().getNombre(),
                 restauranteId
         );
+    }
+
+    public void logout() {
+        SecurityContextHolder.clearContext();
     }
 }

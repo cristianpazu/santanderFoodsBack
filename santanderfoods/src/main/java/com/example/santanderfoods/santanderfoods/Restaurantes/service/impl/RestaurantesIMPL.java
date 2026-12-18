@@ -13,6 +13,7 @@ import com.example.santanderfoods.santanderfoods.restaurantes.entidades.dto.Rest
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -86,34 +87,65 @@ try {
 } catch (Exception e) {
     throw new RuntimeException(e);
 }
+    }
 
+    @Override
+    public RestaurantesResponseDTO inactivarRestaurante(Integer id) {
+        Restaurantes restaurante = restauranteRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "El restaurante con ID " + id + " no existe"));
 
+        restaurante.setActivo(false);
+        Restaurantes restauranteInactivado = restauranteRepository.save(restaurante);
+
+        RestaurantesResponseDTO response = new RestaurantesResponseDTO();
+        response.setIdRestaurante(restauranteInactivado.getIdRestaurante());
+        response.setNombre(restauranteInactivado.getNombre());
+        response.setDireccion(restauranteInactivado.getDireccion());
+        response.setDescripcion(restauranteInactivado.getDescripcion());
+        response.setTelefono(restauranteInactivado.getTelefono());
+        response.setActivo(restauranteInactivado.isActivo());
+        return response;
+    }
+
+    @Override
+    public RestaurantesResponseDTO activarRestaurante(Integer id) {
+        Restaurantes restaurante = restauranteRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "El restaurante con ID " + id + " no existe"));
+
+        restaurante.setActivo(true);
+        Restaurantes restauranteActivado = restauranteRepository.save(restaurante);
+
+        RestaurantesResponseDTO response = new RestaurantesResponseDTO();
+        response.setIdRestaurante(restauranteActivado.getIdRestaurante());
+        response.setNombre(restauranteActivado.getNombre());
+        response.setDireccion(restauranteActivado.getDireccion());
+        response.setDescripcion(restauranteActivado.getDescripcion());
+        response.setTelefono(restauranteActivado.getTelefono());
+        response.setActivo(restauranteActivado.isActivo());
+        return response;
     }
 
     @Override
     public List<RestaurantesResponseDTO> listarRestaurantes() {
-        try{
-
-
-            List<RestaurantesResponseDTO> restaurante = restauranteRepository.listarTodosRestaurantes();
-
-            if (restaurante.isEmpty()){
-                throw new RuntimeException("La lista esta vacia");
-            }
-
-            return restaurante;
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        return restauranteRepository.listarTodosRestaurantes();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public RestauranteCompletoResponseDTO traerRestauratesId(Integer id) {
         try{
             Restaurantes restaurantesRequestDTO = restauranteRepository.findById(id).orElseThrow(() -> new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
                     "El restaurante con ID " + id + " no existe"
             ));
+
+            if (!restaurantesRequestDTO.isActivo()) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Restaurante no disponible");
+            }
 
             RestauranteCompletoResponseDTO restaurantesResponseDTO = new RestauranteCompletoResponseDTO();
             restaurantesResponseDTO.setIdRestaurante(restaurantesRequestDTO.getIdRestaurante());
@@ -122,8 +154,9 @@ try {
             restaurantesResponseDTO.setTelefono(restaurantesRequestDTO.getTelefono());
             restaurantesResponseDTO.setActivo(restaurantesRequestDTO.isActivo());
 
-            if (restaurantesRequestDTO.getMenus().isEmpty()) {
-                throw new RuntimeException("No tiene menus");
+            if (restaurantesRequestDTO.getMenus() == null
+                    || restaurantesRequestDTO.getMenus().isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No tiene menus");
             }
 
 
@@ -168,6 +201,8 @@ try {
             restaurantesResponseDTO.setMenus(menusDTO);
 
             return restaurantesResponseDTO;
+        } catch (ResponseStatusException e) {
+            throw e;
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

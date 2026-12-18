@@ -32,12 +32,4 @@ public interface ProductosRepository extends JpaRepository<Productos, Integer> {
             "WHERE p.submenu.menu.restaurante.idRestaurante = :id " )
     List<ProductoResponseDTO> findProductoResponseDtos2(@Param("id") Integer id);
 
-    @Query(value = "SELECT p.idProductos, " +
-            "p.Nombre, " +
-            "p.Descripcion, " +
-            "p.Precio, " +
-            "p.activo " +
-            "FROM Productos p " +
-            "WHERE p.idProductos =: id " )
-    Productos findByProductoResponseId(Integer id);
 }

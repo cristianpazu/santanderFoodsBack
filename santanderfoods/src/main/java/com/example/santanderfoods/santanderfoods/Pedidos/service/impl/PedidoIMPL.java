@@ -9,6 +9,9 @@ import com.example.santanderfoods.santanderfoods.Restaurantes.entidades.Restaura
 import com.example.santanderfoods.santanderfoods.Restaurantes.repositorty.RestauranteRepository;
 import com.example.santanderfoods.santanderfoods.productos.entidades.Productos;
 import com.example.santanderfoods.santanderfoods.productos.repository.ProductosRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +29,7 @@ public class PedidoIMPL implements PedidoService {
    RestauranteRepository restauranteRepository;    @Autowired
    ProductosRepository productosRepository;
     @Override
+    @Transactional
     public Pedidos registrarPedido(PedidoRequestDTO pedidoRequestDTO) {
         try{
             // 1. Buscar el restaurante
@@ -34,6 +38,10 @@ public class PedidoIMPL implements PedidoService {
                     .orElseThrow(() ->
                             new RuntimeException("Restaurante no encontrado")
                     );
+
+            if (!restaurante.isActivo()) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Restaurante no disponible");
+            }
 
             // 2. Crear el pedido
             Pedidos pedido = new Pedidos();
@@ -109,6 +117,8 @@ public class PedidoIMPL implements PedidoService {
 
             // 5. Guardar pedido
             return pedidoRepository.save(pedido);
+        } catch (ResponseStatusException e) {
+            throw e;
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
@@ -118,6 +128,7 @@ public class PedidoIMPL implements PedidoService {
     public List<PedidosResponseDTO> consultarPedidosHoy() {
         try {
             List<PedidoResponseDTO> historial = pedidoRepository.consultarPedidoHoy();
+            System.out.println("historial = " + historial);
             if (historial.isEmpty()) {
                 throw new RuntimeException("La lista esta vacia");
             }

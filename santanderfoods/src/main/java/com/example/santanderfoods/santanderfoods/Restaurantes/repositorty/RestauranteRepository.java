@@ -13,7 +13,11 @@ public interface RestauranteRepository extends JpaRepository<Restaurantes, Integ
 
 
     @Query(value = "SELECT new com.example.santanderfoods.santanderfoods.Restaurantes.entidades.dto.RestaurantesResponseDTO(rs.idRestaurante ,rs.nombre, rs.direccion, rs.descripcion ,rs.telefono, rs.activo) " +
-            "FROM Restaurantes rs")
+            "FROM Restaurantes rs WHERE rs.activo = true")
     List<RestaurantesResponseDTO> listarTodosRestaurantes();
+
+    @Query(value = "SELECT new com.example.santanderfoods.santanderfoods.Restaurantes.entidades.dto.RestaurantesResponseDTO(rs.idRestaurante ,rs.nombre, rs.direccion, rs.descripcion ,rs.telefono, rs.activo) " +
+            "FROM Restaurantes rs")
+    List<RestaurantesResponseDTO> listarTodosParaAdministracion();
 
 }

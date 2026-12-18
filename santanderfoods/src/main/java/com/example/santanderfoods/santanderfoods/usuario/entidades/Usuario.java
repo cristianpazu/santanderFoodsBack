@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
+@Table(name = "usuario")
 @Getter
 @Setter
 @AllArgsConstructor
@@ -18,7 +19,7 @@ public class Usuario {
 
     private String nombre;
 
-    @Column(unique = true, nullable = false)
+    @Column(name = "username", unique = true, nullable = false)
     private String user;
 
     @Column(nullable = false)

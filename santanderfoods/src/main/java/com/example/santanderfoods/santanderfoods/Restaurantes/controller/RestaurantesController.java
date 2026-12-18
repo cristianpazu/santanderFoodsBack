@@ -37,6 +37,16 @@ public class RestaurantesController {
 
     }
 
+    @PatchMapping("/{id}/inactivar")
+    public ResponseEntity<RestaurantesResponseDTO> inactivarRestaurante(@PathVariable Integer id) {
+        return ResponseEntity.ok(restaurateService.inactivarRestaurante(id));
+    }
+
+    @PatchMapping("/{id}/activar")
+    public ResponseEntity<RestaurantesResponseDTO> activarRestaurante(@PathVariable Integer id) {
+        return ResponseEntity.ok(restaurateService.activarRestaurante(id));
+    }
+
     @GetMapping("/listar/restaurantes")
     public ResponseEntity<List<RestaurantesResponseDTO>> listarRestaurantes(){
 

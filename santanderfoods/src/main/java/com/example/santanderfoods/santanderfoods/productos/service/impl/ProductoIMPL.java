@@ -7,7 +7,9 @@ import com.example.santanderfoods.santanderfoods.productos.entidades.dto.Product
 import com.example.santanderfoods.santanderfoods.productos.entidades.dto.ProductoResponseDTO;
 import com.example.santanderfoods.santanderfoods.productos.repository.ProductosRepository;
 import com.example.santanderfoods.santanderfoods.productos.service.ProductoService;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -125,7 +127,7 @@ public class ProductoIMPL implements ProductoService {
         try{
             List<ProductoResponseDTO> productosList = productosRepository.findProductoResponseDtos2(id);
 
-            System.out.println("productosList = " + productosList);
+            System.out.println("productosList = " + productosList.toString());
 
 
             if (productosList.isEmpty()){
@@ -141,23 +143,28 @@ public class ProductoIMPL implements ProductoService {
 
     @Override
     public ProductoResponseDTO consultarProductoId(Integer id) {
-        try{
+        Productos producto = productosRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Producto no encontrado"));
 
-            Productos producto = productosRepository.findByProductoResponseId(id);
+        ProductoResponseDTO response = new ProductoResponseDTO();
+        response.setId(producto.getIdProductos());
+        response.setNombre(producto.getNombre());
+        response.setDescripcion(producto.getDescripcion());
+        response.setPrecio(producto.getPrecio());
+        response.setActivo(producto.isActivo());
 
-            System.out.println("producto = " + producto);
-            
-            ProductoResponseDTO productoResponseDTO = new ProductoResponseDTO();
-            productoResponseDTO.setId(producto.getIdProductos());
-            productoResponseDTO.setNombre(producto.getNombre());
-            productoResponseDTO.setNombre(producto.getDescripcion());
-            productoResponseDTO.setActivo(producto.isActivo());
-
-            return productoResponseDTO;
-
-        }catch (Exception e) {
-            throw new RuntimeException(e);
-
+        if (producto.getSubmenu() != null) {
+            response.setIdSubmenu(producto.getSubmenu().getIdSubmenu());
+            if (producto.getSubmenu().getMenu() != null) {
+                response.setIdMenu(producto.getSubmenu().getMenu().getIdMenu());
+                if (producto.getSubmenu().getMenu().getRestaurante() != null) {
+                    response.setIdRestaurante(
+                            producto.getSubmenu().getMenu().getRestaurante().getIdRestaurante());
+                }
+            }
         }
+
+        return response;
     }
 }

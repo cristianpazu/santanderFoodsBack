@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.Instant;
 import java.util.List;
 
 @Entity
@@ -27,6 +28,9 @@ public class Restaurantes {
 
     boolean activo;
 
+    @Column(name = "fecha_creacion", updatable = false)
+    private Instant fechaCreacion;
+
 
     @JsonIgnore
     @OneToMany(mappedBy = "restaurante", cascade = CascadeType.ALL)
@@ -35,6 +39,13 @@ public class Restaurantes {
     @JsonIgnore
     @OneToMany(mappedBy = "restaurante")
     private List<Usuario> usuarios;
+
+    @PrePersist
+    private void asignarFechaCreacion() {
+        if (fechaCreacion == null) {
+            fechaCreacion = Instant.now();
+        }
+    }
 
     public Restaurantes() {
     }
